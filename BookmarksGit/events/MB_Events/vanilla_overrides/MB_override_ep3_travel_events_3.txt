@@ -1,0 +1,328 @@
+﻿namespace = ep3_travel_events
+
+# Events from vanilla events/dlc/ep3/ep3_travel_events_3.txt adjusted for this mod. Each overrides the vanilla event of the same id (id_override_priority).
+
+# MB Added
+
+scripted_trigger ep3_travel_events_3000_enraptured_trigger = {
+	#every kind of personality which wouldn't mind or self-delude about the river being a bit icky
+	OR = {
+		has_trait = zealous
+		has_trait = stubborn
+		has_trait = trusting
+		has_trait = humble
+		has_trait = peasant_leader
+	}
+}
+
+# You enter a province which your faith is syncretic with
+ep3_travel_events.3000 = {
+	id_override_priority = 1
+	type = character_event
+	title = ep3_travel_events.3000.t
+	desc = {
+		desc = ep3_travel_events.3000.desc
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					religion = religion:judaism_religion
+				}
+				desc = ep3_travel_events.3000.israel
+			}
+			triggered_desc = {
+				trigger = {
+					religion = religion:islam_religion
+				}
+				desc = ep3_travel_events.3000.muslim
+			}
+			triggered_desc = {
+				trigger = {
+					religion = religion:christianity_religion
+					culture = { has_cultural_pillar = language_greek }
+				}
+				desc = ep3_travel_events.3000.greek_christian
+			}
+			triggered_desc = {
+				trigger = {
+					religion = religion:christianity_religion
+				}
+				desc = ep3_travel_events.3000.christian
+			}
+		}
+		first_valid = {
+			triggered_desc = {
+				trigger = {
+					ep3_travel_events_3000_enraptured_trigger = yes
+				}
+				desc = ep3_travel_events.3000.outro_rapture
+			}
+			desc = ep3_travel_events.3000.outro
+		}
+
+	}
+	theme = travel
+	override_background = {
+		reference = wilderness_wetlands
+	}
+	left_portrait = {
+		character = root
+	   	triggered_animation = {
+			trigger = {
+				ep3_travel_events_3000_enraptured_trigger = yes
+			}
+			animation = wedding_happy_cry
+		}
+		triggered_animation = {
+			trigger = {
+				ep3_travel_events_3000_enraptured_trigger = no
+			}
+			animation = disgust
+		}
+	   	triggered_outfit = {
+			remove_default_outfit = no
+			outfit_tags = { nightgown }
+		}
+	}
+	cooldown = { years = 75 }
+	trigger = {
+		age >= 14
+		is_available_travelling = yes
+        is_playable_character = yes
+		is_location_valid_for_travel_event_on_land = yes
+		location = {
+			OR = {
+				barony = title:b_bayt_ras # MB - the Jordan-bank baronies of al-Sawād, the Ghawr and al-Balqāʾ
+				barony = title:b_fahl
+				barony = title:b_amata
+				barony = title:b_salt
+				barony = title:b_zurra
+				barony = title:b_baniyas
+				barony = title:b_tiberias
+				barony = title:b_nablus
+			}
+		}
+
+		NOT = {
+			has_trait = cynical
+		}
+		OR = {
+			religion = religion:christianity_religion
+			religion = religion:judaism_religion
+			religion = religion:islam_religion
+		}
+	}
+	immediate = {
+		hidden_effect_new_object = {
+			root = {
+				save_scope_as = owner
+				#Create fancy regalia
+				set_artifact_rarity_masterwork = yes
+				create_artifact = {
+					name = artifact_water_of_the_jordan
+					description = placeholder # Will be updated in the post-creation effects
+					creator = root
+					visuals = flask
+					type = miscellaneous
+					modifier = artifact_monthly_piety_gain_per_legitimacy_level_mult_3_modifier
+					modifier = artifact_legitimacy_gain_mult_3_modifier
+					wealth = scope:wealth
+					quality = scope:quality
+					save_scope_as = newly_created_artifact_1
+					history = {
+						type = created_before_history
+					}
+				}
+				scope:newly_created_artifact_1 = {
+					set_artifact_description = artifact_water_of_the_jordan_desc
+				}
+			}
+		}
+	}
+	# I'm here looking for holiness, cleanliness be damned! Taking some water with me
+	option = {
+		trigger = {
+			OR = {
+				has_trait = zealous
+				trigger_if = {
+					limit = {
+						involved_activity ?= {
+							has_activity_type = activity_pilgrimage
+						}
+					}
+					has_activity_intent = zealot_intent
+				}
+			}
+		}
+		name = {
+			trigger = {
+				religion = religion:christianity_religion
+			}
+			text = ep3_travel_events.3000.a_christian
+		}
+		name = {
+			trigger = {
+				religion = religion:judaism_religion
+			}
+			text = ep3_travel_events.3000.a_jewish
+		}
+		name = {
+			trigger = {
+				religion = religion:islam_religion
+			}
+			text = ep3_travel_events.3000.a_muslim
+		}
+		show_as_tooltip = {
+			scope:newly_created_artifact_1 = {
+				set_owner = {
+					target = root
+					history = { type = created_before_history }
+				}
+			}
+		}
+		add_character_modifier = {
+			modifier = holy_water_mortal_stomach_modifier
+			years = 5
+		}
+
+		stress_and_fulfillment_impact = {
+			content = minor_stress_impact_gain
+			zealous = miniscule_stress_impact_loss
+			paranoid = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+				ai_zeal = 1
+				ai_energy = 1
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = content
+					has_trait = paranoid
+				}
+			}
+		}
+	}
+	# A cleansing rite!
+	option = {
+		name = {
+			trigger = {
+				ep3_travel_events_3000_enraptured_trigger = yes
+			}
+			text = ep3_travel_events.3000.b_zealot
+		}
+		name = {
+			trigger = {
+				ep3_travel_events_3000_enraptured_trigger = no
+			}
+			text = ep3_travel_events.3000.b
+		}
+		flavor = ep3_travel_events.3000.b.flavor
+
+		add_piety = medium_piety_gain
+		add_stress = miniscule_stress_impact_loss
+		add_character_modifier = {
+			modifier = holy_water_mortal_stomach_modifier
+			years = 5
+		}
+		stress_and_fulfillment_impact = {
+			honest = minor_stress_impact_gain
+			paranoid = minor_stress_impact_gain
+			craven = miniscule_stress_impact_gain
+			arrogant = miniscule_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+				ai_zeal = 1
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = arrogant
+					has_trait = honest
+					has_trait = craven
+					has_trait = paranoid
+				}
+			}
+		}
+	}
+	# This doesn't taste good... I should take precautions
+	option = {
+		name = {
+			trigger = {
+				ep3_travel_events_3000_enraptured_trigger = yes
+			}
+			text = ep3_travel_events.3000.c_zealot
+		}
+		name = {
+			trigger = {
+				ep3_travel_events_3000_enraptured_trigger = no
+			}
+			text = ep3_travel_events.3000.c
+		}
+		flavor = ep3_travel_events.3000.c_flavor
+		stress_and_fulfillment_impact = {
+			zealous = medium_stress_impact_gain
+			brave = miniscule_stress_impact_gain
+			stubborn = minor_stress_impact_gain
+			trusting = minor_stress_impact_gain
+		}
+		ai_chance = {
+			base = 100
+			ai_value_modifier = {
+				ai_boldness = -1
+			}
+			modifier = {
+				factor = 0
+				OR = {
+					has_trait = trusting
+					has_trait = stubborn
+					has_trait = brave
+					has_trait = zealous
+				}
+			}
+			modifier = {
+				health <= poor_health
+				add = 100
+			}
+			modifier = {
+				health <= dying_health
+				add = 100
+			}
+		}
+	}
+}
+
+scripted_trigger ep3_travel_events_3001_is_foe_trigger = {
+	#every kind of personality which wouldn't mind or self-delude about the river being a bit icky
+	 OR = {
+		faith = {
+			faith_hostility_level = {
+				target = scope:lords_liege.faith
+				value >= faith_hostile_level
+			}
+		}
+		is_at_war_with = scope:lord_of_passes
+		liege ?= {
+			is_at_war_with = scope:lord_of_passes
+		}
+		top_liege ?= {
+			is_at_war_with = scope:lord_of_passes
+		}
+		scope:lord_of_passes = {
+			liege ?= {
+				is_at_war_with = root
+			}
+		}
+		scope:lord_of_passes = {
+			top_liege ?= {
+				is_at_war_with = root
+			}
+		}
+	}
+}
+
+# You enter the Cilician Gates
+# MB Added End

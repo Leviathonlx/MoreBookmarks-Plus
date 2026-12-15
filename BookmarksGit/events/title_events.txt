@@ -5,6 +5,7 @@ namespace = title_event
 
 # 0001-0010: Title name changes, by Emil Tisander
 # 0011-0020: Asturias becomes Leon & Castille, by Ewan Cowhig Croft
+# 0030-0039: Title change follow-ups delayed until the player heir has taken control after a succession
 
 #########################################
 
@@ -428,6 +429,122 @@ title_event.0021 = {
 				}
 			}
 		}
+	}
+}
+
+# Mongol Empire and Greatest of Khans AI holders lose their other empires, from on_title_gain
+title_event.0030 = {
+	hidden = yes
+
+	trigger = {
+		is_ai = yes
+		scope:title.holder ?= root
+		# The AI may already have picked the inherited empire as primary, so check holding instead
+		mpo_has_gok_mongol_empire_trigger = yes
+	}
+
+	immediate = {
+		if = {
+			limit = {
+				has_title = title:e_mongol_empire
+				primary_title ?= {
+					NOT = { this = title:e_mongol_empire }
+					tier = title:e_mongol_empire.tier
+				}
+			}
+			set_primary_title_to = title:e_mongol_empire
+		}
+		else_if = {
+			limit = {
+				exists = global_var:greatest_of_khans_title
+				global_var:greatest_of_khans_title.holder ?= root
+				primary_title ?= {
+					NOT = { this = global_var:greatest_of_khans_title }
+					tier = global_var:greatest_of_khans_title.tier
+				}
+			}
+			set_primary_title_to = global_var:greatest_of_khans_title
+		}
+		every_held_title = {
+			limit = {
+				tier = tier_empire
+				is_landless_type_title = no
+				NOR = {
+					this = title:e_mongol_empire
+					AND = {
+						exists = global_var:greatest_of_khans_title
+						this = global_var:greatest_of_khans_title
+					}
+				}
+			}
+			add_to_temporary_list = mongol_other_empires
+		}
+		every_in_list = {
+			list = mongol_other_empires
+			root = { destroy_title = prev }
+		}
+	}
+}
+
+# Rank up achievements, from on_rank_up
+title_event.0031 = {
+	hidden = yes
+
+	trigger = {
+		is_ai = no
+		is_landed = yes
+	}
+
+	immediate = {
+		add_achievement_flag_effect = { FLAG = achievement_moving_up_in_the_world_flag }
+		if = {
+			limit = { highest_held_title_tier >= tier_empire }
+			add_achievement_global_variable_effect = {
+				VARIABLE = rags_to_riches_to_rags_to_riches_first_empire
+				VALUE = yes
+			}
+			if = {
+				limit = { exists = global_var:rags_to_riches_to_rags_to_riches_adventurer }
+				add_achievement_global_variable_effect = {
+					VARIABLE = finished_rags_to_riches_to_rags_to_riches_achievement
+					VALUE = yes
+				}
+			}
+		}
+	}
+}
+
+# Struggling AI adventurer camps are disbanded on succession, from on_title_gain
+title_event.0032 = {
+	hidden = yes
+
+	trigger = {
+		is_ai = yes
+		has_government = landless_adventurer_government
+	}
+
+	immediate = {
+		destroy_laamp_effect = { ADVENTURER = root }
+	}
+}
+
+# Japanese AI house head goes to the independent ruler, from on_title_gain
+title_event.0033 = {
+	hidden = yes
+
+	trigger = {
+		is_ai = yes
+		is_house_head = no
+		is_independent_ruler = yes
+		government_is_japanese_trigger = yes
+		house.house_head ?= {
+			is_ai = yes
+			is_vassal_or_below_of = root
+		}
+	}
+
+	immediate = {
+		house = { set_house_head = root }
 	}
 }
 
